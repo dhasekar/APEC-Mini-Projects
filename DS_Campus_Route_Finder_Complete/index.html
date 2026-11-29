@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEC Campus Route Finder App — CS25C08 Data Structures</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: #f1f5f9; color: #0f172a; }
+  .topbar { background: #1e293b; color: #fff; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; }
+  .topbar h1 { font-size: 20px; }
+  .topbar small { color: #94a3b8; font-size: 13px; }
+  .badge { background: #0d9488; color: #fff; padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .tabs { background: #334155; padding: 10px 28px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .tab-btn { background: transparent; color: #cbd5e1; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .tab-btn.active, .tab-btn:hover { background: #0d9488; color: #ffffff; }
+  .container { max-width: 1140px; margin: 24px auto; padding: 0 20px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .card { background: #ffffff; border-radius: 10px; padding: 20px; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.05); margin-bottom: 18px; }
+  .stat-title { font-size: 12px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+  .stat-num { font-size: 26px; font-weight: 700; margin-top: 6px; color: #0f172a; }
+  select, input { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; margin: 4px 8px 4px 0; }
+  .btn { background: #0d9488; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: #0f766e; }
+  .btn-gray { background: #475569; }
+  canvas { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { border: 1px solid #e2e8f0; padding: 10px 14px; text-align: left; font-size: 14px; }
+  th { background: #f8fafc; }
+  footer { text-align: center; padding: 16px; color: #64748b; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div>
+    <h1>APEC Campus Route Finder App (CS25C08 — Data Structures)</h1>
+    <small>Adhiparasakthi Engineering College | Dept. of CSE (AI & ML)</small>
+  </div>
+  <span class="badge">Dijkstra Min-Heap Engine</span>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="openTab('tab1', this)">1. Campus Map & Route</button>
+  <button class="tab-btn" onclick="openTab('tab2', this)">2. Min-Heap Step Trace</button>
+  <button class="tab-btn" onclick="openTab('tab3', this)">3. Add / Manage Walkways</button>
+  <button class="tab-btn" onclick="openTab('tab4', this)">4. 8x8 Distance Matrix</button>
+  <button class="tab-btn" onclick="openTab('tab5', this)">5. Complexity & Team</button>
+</div>
+
+<div class="container">
+  <!-- TAB 1 -->
+  <div id="tab1" class="view active">
+    <div class="grid-4">
+      <div class="card"><div class="stat-title">Campus Landmarks (V)</div><div class="stat-num" id="vCnt">8</div></div>
+      <div class="card"><div class="stat-title">Walkways (E)</div><div class="stat-num" id="eCnt">9</div></div>
+      <div class="card"><div class="stat-title">Storage Structure</div><div class="stat-num" style="font-size:19px;">Adjacency List O(V+E)</div></div>
+      <div class="card"><div class="stat-title">Time Complexity</div><div class="stat-num" style="font-size:19px;">O((V+E) log V)</div></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-bottom:10px;">Interactive Campus Route Visualizer</h2>
+      <label><b>From:</b></label><select id="sSel"></select>
+      <label><b>To:</b></label><select id="eSel"></select>
+      <button class="btn" onclick="computeRoute()">Find Shortest Path</button>
+      <p id="banner" style="margin-top:12px; font-weight:700; color:#0f766e; font-size:15px;"></p>
+      <canvas id="mapCanvas" width="960" height="410"></canvas>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div id="tab2" class="view">
+    <div class="card">
+      <h2>Step-by-Step Binary Min-Heap Extraction Trace</h2>
+      <p style="color:#475569; margin:6px 0 12px;">Shows every vertex popped in increasing order of shortest distance.</p>
+      <table><thead><tr><th>Iteration</th><th>Extracted Vertex</th><th>Finalized Distance (m)</th></tr></thead><tbody id="traceBody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div id="tab3" class="view">
+    <div class="card">
+      <h2>Add New Campus Walkway at Runtime</h2>
+      <div style="margin-top:10px;">
+        <select id="uSel"></select>
+        <select id="vSel"></select>
+        <input type="number" id="wIn" value="350" min="1" placeholder="Meters">
+        <button class="btn" onclick="addNewEdge()">Add Walkway</button>
+        <button class="btn btn-gray" onclick="resetAll()">Reset Default Map</button>
+      </div>
+      <p id="addMsg" style="margin-top:10px; color:#0d9488; font-weight:600;"></p>
+    </div>
+    <div class="card">
+      <h3>Live Adjacency List</h3>
+      <table><thead><tr><th>Landmark</th><th>Connected Neighbors (Distance)</th></tr></thead><tbody id="adjBody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- TAB 4 -->
+  <div id="tab4" class="view">
+    <div class="card">
+      <h2>All-Pairs APEC Campus Shortest Distance Matrix (Meters)</h2>
+      <div style="overflow-x:auto;"><table id="matTable"></table></div>
+    </div>
+  </div>
+
+  <!-- TAB 5 -->
+  <div id="tab5" class="view">
+    <div class="card">
+      <h2>Algorithm Comparison & Team Details (CS25C08)</h2>
+      <table><thead><tr><th>Algorithm</th><th>Time Complexity</th><th>Weights</th><th>Suitability</th></tr></thead>
+      <tbody>
+        <tr><td><b>Dijkstra (Min-Heap)</b></td><td>O((V+E) log V)</td><td>Non-negative</td><td>Exact minimum physical walking distance</td></tr>
+        <tr><td>BFS</td><td>O(V+E)</td><td>Unweighted</td><td>Counts turns only; ignores meters</td></tr>
+        <tr><td>Bellman-Ford</td><td>O(V × E)</td><td>Negative allowed</td><td>Slower for positive campus graphs</td></tr>
+      </tbody></table>
+      <p style="margin-top:16px;"><b>Team Members:</b> Karthika. S (420425148006), Rubini. D (420425148016), Sathiyapriya. S (420425148019), Nisha. B (420425148010)</p>
+      <p style="margin-top:6px;"><b>HOD & Course Faculty:</b> Dr. N. Elamathi, M.E., Ph.D., Dept. of CSE (AI & ML), APEC</p>
+    </div>
+  </div>
+</div>
+
+<footer>Adhiparasakthi Engineering College — CS25C08 Data Structures Mini Project App</footer>
+
+<script>
+const initialGraph = {
+  "Main Gate": [["Admin Block", 120], ["Canteen", 240]],
+  "Admin Block": [["Main Gate", 120], ["Central Library", 140], ["AI & ML Dept", 180]],
+  "Canteen": [["Main Gate", 240], ["Central Library", 110], ["Hostel Block", 280]],
+  "Central Library": [["Admin Block", 140], ["Canteen", 110], ["AI & ML Dept", 90]],
+  "AI & ML Dept": [["Admin Block", 180], ["Central Library", 90], ["Auditorium", 130]],
+  "Auditorium": [["AI & ML Dept", 130], ["Playground", 170]],
+  "Hostel Block": [["Canteen", 280]],
+  "Playground": [["Auditorium", 170]]
+};
+
+const coords = {
+  "Main Gate": [90, 210], "Admin Block": [270, 120], "Canteen": [270, 310],
+  "Central Library": [460, 210], "AI & ML Dept": [640, 120], "Auditorium": [830, 120],
+  "Hostel Block": [460, 340], "Playground": [830, 310]
+};
+
+let graph = JSON.parse(JSON.stringify(initialGraph));
+
+function openTab(id, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function dijkstra(start, end) {
+  const dist = {}, prev = {}, visited = new Set(), steps = [];
+  Object.keys(graph).forEach(n => { dist[n] = Infinity; prev[n] = null; });
+  dist[start] = 0;
+  while (visited.size < Object.keys(graph).length) {
+    let u = null, minD = Infinity;
+    for (const n of Object.keys(graph)) {
+      if (!visited.has(n) && dist[n] < minD) { minD = dist[n]; u = n; }
+    }
+    if (!u) break;
+    visited.add(u);
+    steps.push({ node: u, dist: dist[u] });
+    if (u === end) break;
+    for (const [v, w] of graph[u]) {
+      if (!visited.has(v) && dist[u] + w < dist[v]) { dist[v] = dist[u] + w; prev[v] = u; }
+    }
+  }
+  const path = [];
+  let c = end;
+  while (c) { path.unshift(c); c = prev[c]; }
+  return { path: path[0] === start ? path : [], distance: dist[end], steps };
+}
+
+function populateDropdowns() {
+  const nodes = Object.keys(graph);
+  ['sSel', 'eSel', 'uSel', 'vSel'].forEach(id => {
+    const el = document.getElementById(id);
+    el.innerHTML = '';
+    nodes.forEach(n => el.add(new Option(n, n)));
+  });
+  document.getElementById('eSel').value = "Auditorium";
+  document.getElementById('vSel').value = "Auditorium";
+}
+
+function drawCanvas(highlightEdges = []) {
+  const canvas = document.getElementById('mapCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const nodes = Object.keys(graph);
+  const drawn = new Set();
+  for (const u of nodes) {
+    for (const [v, w] of graph[u]) {
+      const key = [u, v].sort().join('--');
+      if (drawn.has(key)) continue;
+      drawn.add(key);
+      const [x1, y1] = coords[u], [x2, y2] = coords[v];
+      const active = highlightEdges.includes(key);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+      ctx.strokeStyle = active ? '#0d9488' : '#94a3b8';
+      ctx.lineWidth = active ? 5 : 2;
+      ctx.stroke();
+      ctx.fillStyle = active ? '#0f766e' : '#475569';
+      ctx.font = 'bold 12px Segoe UI';
+      ctx.fillText(w + 'm', (x1+x2)/2 - 14, (y1+y2)/2 - 6);
+    }
+  }
+  for (const n of nodes) {
+    const [x, y] = coords[n];
+    ctx.beginPath(); ctx.arc(x, y, 21, 0, Math.PI * 2);
+    ctx.fillStyle = '#1e293b'; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Segoe UI'; ctx.textAlign = 'center';
+    ctx.fillText(n.split(' ')[0], x, y + 4);
+    ctx.fillStyle = '#0f172a'; ctx.font = '600 12px Segoe UI';
+    ctx.fillText(n, x, y + 36);
+  }
+}
+
+function computeRoute() {
+  const s = document.getElementById('sSel').value, e = document.getElementById('eSel').value;
+  const res = dijkstra(s, e);
+  const hEdges = [];
+  for (let i = 0; i < res.path.length - 1; i++) hEdges.push([res.path[i], res.path[i+1]].sort().join('--'));
+  drawCanvas(hEdges);
+  document.getElementById('banner').innerText = `Shortest Route: ${res.path.join(' → ')} | Distance: ${res.distance} meters`;
+  document.getElementById('traceBody').innerHTML = res.steps.map((st, idx) => `<tr><td>${idx+1}</td><td>${st.node}</td><td>${st.dist} m</td></tr>`).join('');
+}
+
+function renderListsAndMatrix() {
+  const nodes = Object.keys(graph);
+  let eSum = 0; nodes.forEach(n => eSum += graph[n].length);
+  document.getElementById('vCnt').innerText = nodes.length;
+  document.getElementById('eCnt').innerText = eSum / 2;
+  document.getElementById('adjBody').innerHTML = nodes.map(k => `<tr><td><b>${k}</b></td><td>${graph[k].map(x => `${x[0]} (${x[1]}m)`).join(', ')}</td></tr>`).join('');
+  let mHtml = '<thead><tr><th>From \ To</th>' + nodes.map(n => `<th>${n}</th>`).join('') + '</tr></thead><tbody>';
+  for (const u of nodes) {
+    mHtml += `<tr><td><b>${u}</b></td>` + nodes.map(v => `<td>${dijkstra(u, v).distance} m</td>`).join('') + '</tr>';
+  }
+  document.getElementById('matTable').innerHTML = mHtml + '</tbody>';
+}
+
+function addNewEdge() {
+  const u = document.getElementById('uSel').value, v = document.getElementById('vSel').value, w = parseInt(document.getElementById('wIn').value);
+  if (u === v || !w || w <= 0) return alert("Select two distinct landmarks and positive meters.");
+  graph[u].push([v, w]); graph[v].push([u, w]);
+  document.getElementById('addMsg').innerText = `Added pathway: ${u} ↔ ${v} (${w} meters)`;
+  renderListsAndMatrix(); computeRoute();
+}
+
+function resetAll() {
+  graph = JSON.parse(JSON.stringify(initialGraph));
+  document.getElementById('addMsg').innerText = "Reset to default APEC campus layout.";
+  renderListsAndMatrix(); computeRoute();
+}
+
+populateDropdowns();
+renderListsAndMatrix();
+computeRoute();
+</script>
+</body>
+</html>

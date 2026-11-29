@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management System App — Java Mini Project</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: #f1f5f9; color: #0f172a; }
+  .topbar { background: #1e293b; color: #fff; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; }
+  .topbar h1 { font-size: 20px; }
+  .topbar small { color: #94a3b8; font-size: 13px; }
+  .badge { background: #0d9488; color: #fff; padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .tabs { background: #334155; padding: 10px 28px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .tab-btn { background: transparent; color: #cbd5e1; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .tab-btn.active, .tab-btn:hover { background: #0d9488; color: #ffffff; }
+  .container { max-width: 1140px; margin: 24px auto; padding: 0 20px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .card { background: #ffffff; border-radius: 10px; padding: 20px; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.05); margin-bottom: 18px; }
+  .stat-title { font-size: 12px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+  .stat-num { font-size: 26px; font-weight: 700; margin-top: 6px; color: #0f172a; }
+  input, select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; margin: 4px 8px 4px 0; }
+  .btn { background: #0d9488; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: #0f766e; }
+  .btn-red { background: #dc2626; padding: 6px 12px; font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { border: 1px solid #e2e8f0; padding: 10px 14px; text-align: left; font-size: 14px; }
+  th { background: #f8fafc; }
+  footer { text-align: center; padding: 16px; color: #64748b; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div>
+    <h1>Student Management System App — Java Mini Project</h1>
+    <small>Adhiparasakthi Engineering College | Dept. of CSE (AI & ML)</small>
+  </div>
+  <span class="badge">OOP & Java AWT/Collections</span>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="openTab('j1', this)">1. Student Records Dashboard</button>
+  <button class="tab-btn" onclick="openTab('j2', this)">2. Add / Enroll Student</button>
+  <button class="tab-btn" onclick="openTab('j3', this)">3. Search & CGPA Analytics</button>
+  <button class="tab-btn" onclick="openTab('j4', this)">4. Attendance Eligibility</button>
+  <button class="tab-btn" onclick="openTab('j5', this)">5. Java OOP Architecture & Team</button>
+</div>
+
+<div class="container">
+  <!-- TAB 1 -->
+  <div id="j1" class="view active">
+    <div class="grid-4">
+      <div class="card"><div class="stat-title">Total Enrolled</div><div class="stat-num" id="totStu">4</div></div>
+      <div class="card"><div class="stat-title">Department Average CGPA</div><div class="stat-num" id="avgCgpa">8.86</div></div>
+      <div class="card"><div class="stat-title">Average Attendance</div><div class="stat-num" id="avgAtt">93.3%</div></div>
+      <div class="card"><div class="stat-title">Exam Eligible (≥75%)</div><div class="stat-num" id="eligCnt">4 / 4</div></div>
+    </div>
+    <div class="card">
+      <h2>Live Student Database (ArrayList&lt;Student&gt;)</h2>
+      <table><thead><tr><th>Register No</th><th>Student Name</th><th>Department</th><th>CGPA</th><th>Grade</th><th>Attendance</th><th>Action</th></tr></thead><tbody id="stuBody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div id="j2" class="view">
+    <div class="card">
+      <h2>Add New Student Record</h2>
+      <div style="margin-top:12px;">
+        <input id="regIn" placeholder="Register No (e.g. 420425148025)">
+        <input id="nameIn" placeholder="Student Name">
+        <input id="deptIn" value="CSE (AIML)" placeholder="Department">
+        <input id="cgpaIn" type="number" step="0.01" min="0" max="10" placeholder="CGPA (0-10)">
+        <input id="attIn" type="number" min="0" max="100" value="90" placeholder="Attendance %">
+        <button class="btn" onclick="addStudent()">Save Student</button>
+      </div>
+      <p id="addMsg" style="margin-top:10px; color:#0d9488; font-weight:600;"></p>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div id="j3" class="view">
+    <div class="card">
+      <h2>Search Student by Register Number or Name</h2>
+      <div style="margin:12px 0;">
+        <input id="qIn" placeholder="Enter Register No or Name" onkeyup="searchStu()">
+      </div>
+      <div id="searchOut" style="padding:14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;">Type a Register Number (e.g., 420425148016) or Name above to search.</div>
+    </div>
+  </div>
+
+  <!-- TAB 4 -->
+  <div id="j4" class="view">
+    <div class="card">
+      <h2>University Exam Attendance Eligibility Check (Minimum 75% Required)</h2>
+      <table><thead><tr><th>Register No</th><th>Student Name</th><th>Attendance %</th><th>Status</th></tr></thead><tbody id="attBody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- TAB 5 -->
+  <div id="j5" class="view">
+    <div class="card">
+      <h2>Java OOP Architecture & Team Credits</h2>
+      <p style="margin:10px 0; line-height:1.6;">Implemented using Java <b>Object-Oriented Programming</b> (Encapsulation in <code>Student</code> class, dynamic storage via <code>ArrayList&lt;Student&gt;</code>, and GUI event handling with <code>java.awt.Frame</code> & <code>ActionListener</code>).</p>
+      <p style="margin-top:12px;"><b>Team Members:</b> Karthika. S (420425148006), Rubini. D (420425148016), Sathiyapriya. S (420425148019), Nisha. B (420425148010)</p>
+      <p style="margin-top:6px;"><b>Institution:</b> Adhiparasakthi Engineering College, Melmaruvathur</p>
+    </div>
+  </div>
+</div>
+
+<footer>Adhiparasakthi Engineering College — Java Student Management System Mini Project</footer>
+
+<script>
+const students = [
+  { reg: "420425148006", name: "Karthika. S", dept: "CSE (AIML)", cgpa: 8.95, att: 94 },
+  { reg: "420425148016", name: "Rubini. D", dept: "CSE (AIML)", cgpa: 8.89, att: 96 },
+  { reg: "420425148019", name: "Sathiyapriya. S", dept: "CSE (AIML)", cgpa: 8.82, att: 92 },
+  { reg: "420425148010", name: "Nisha. B", dept: "CSE (AIML)", cgpa: 8.76, att: 91 }
+];
+
+function openTab(id, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function getGrade(c) {
+  if (c >= 9.0) return "O (Outstanding)";
+  if (c >= 8.0) return "A+ (Excellent)";
+  if (c >= 7.0) return "A (Very Good)";
+  if (c >= 6.0) return "B+ (Good)";
+  return "B (Pass)";
+}
+
+function renderAll() {
+  const n = students.length;
+  document.getElementById('totStu').innerText = n;
+  const avgC = n ? (students.reduce((s, x) => s + x.cgpa, 0) / n).toFixed(2) : "0.00";
+  const avgA = n ? (students.reduce((s, x) => s + x.att, 0) / n).toFixed(1) + "%" : "0%";
+  const elig = students.filter(x => x.att >= 75).length;
+  document.getElementById('avgCgpa').innerText = avgC;
+  document.getElementById('avgAtt').innerText = avgA;
+  document.getElementById('eligCnt').innerText = `${elig} / ${n}`;
+
+  document.getElementById('stuBody').innerHTML = students.map((s, idx) => `
+    <tr><td><b>${s.reg}</b></td><td>${s.name}</td><td>${s.dept}</td><td>${s.cgpa.toFixed(2)}</td>
+    <td><span class="badge">${getGrade(s.cgpa)}</span></td><td>${s.att}%</td>
+    <td><button class="btn btn-red" onclick="delStu(${idx})">Delete</button></td></tr>`).join('');
+
+  document.getElementById('attBody').innerHTML = students.map(s => `
+    <tr><td><b>${s.reg}</b></td><td>${s.name}</td><td>${s.att}%</td>
+    <td>${s.att >= 75 ? '<span class="badge">PERMITTED</span>' : '<span style="color:#dc2626;font-weight:700;">SHORTAGE (<75%)</span>'}</td></tr>`).join('');
+}
+
+function addStudent() {
+  const reg = document.getElementById('regIn').value.trim();
+  const name = document.getElementById('nameIn').value.trim();
+  const dept = document.getElementById('deptIn').value.trim() || "CSE (AIML)";
+  const cgpa = parseFloat(document.getElementById('cgpaIn').value);
+  const att = parseInt(document.getElementById('attIn').value);
+  if (!reg || !name || isNaN(cgpa) || cgpa < 0 || cgpa > 10 || isNaN(att) || att < 0 || att > 100) {
+    return alert("Enter valid Register Number, Name, CGPA (0-10), and Attendance (0-100).");
+  }
+  if (students.some(s => s.reg === reg)) return alert("Register Number already exists!");
+  students.push({ reg, name, dept, cgpa, att });
+  document.getElementById('addMsg').innerText = `Added ${name} (${reg}) successfully!`;
+  renderAll();
+}
+
+function delStu(i) {
+  students.splice(i, 1);
+  renderAll();
+}
+
+function searchStu() {
+  const q = document.getElementById('qIn').value.trim().toLowerCase();
+  const box = document.getElementById('searchOut');
+  if (!q) { box.innerText = "Type a Register Number or Name above to search."; return; }
+  const matches = students.filter(s => s.reg.toLowerCase().includes(q) || s.name.toLowerCase().includes(q));
+  box.innerHTML = matches.length
+    ? matches.map(s => `<div style="margin-bottom:6px;"><b>${s.reg}</b> — ${s.name} (${s.dept}) | CGPA: <b>${s.cgpa.toFixed(2)}</b> (${getGrade(s.cgpa)}) | Attendance: <b>${s.att}%</b></div>`).join('')
+    : "No matching student found.";
+}
+
+renderAll();
+</script>
+</body>
+</html>

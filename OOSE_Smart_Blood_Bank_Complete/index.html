@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Blood Bank & Emergency Donor Finder App — CS25C10 OOSE</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: #f1f5f9; color: #0f172a; }
+  .topbar { background: #1e293b; color: #fff; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; }
+  .topbar h1 { font-size: 20px; }
+  .topbar small { color: #94a3b8; font-size: 13px; }
+  .badge { background: #0d9488; color: #fff; padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .tabs { background: #334155; padding: 10px 28px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .tab-btn { background: transparent; color: #cbd5e1; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .tab-btn.active, .tab-btn:hover { background: #0d9488; color: #ffffff; }
+  .container { max-width: 1140px; margin: 24px auto; padding: 0 20px; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .card { background: #ffffff; border-radius: 10px; padding: 20px; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.05); margin-bottom: 18px; }
+  .stat-title { font-size: 12px; text-transform: uppercase; color: #64748b; font-weight: 700; }
+  .stat-num { font-size: 26px; font-weight: 700; margin-top: 6px; }
+  select, input { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; margin: 4px 8px 4px 0; }
+  .btn { background: #0d9488; color: #fff; border: none; padding: 10px 18px; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: #0f766e; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  th, td { border: 1px solid #e2e8f0; padding: 10px 14px; text-align: left; font-size: 14px; }
+  th { background: #f8fafc; }
+  footer { text-align: center; padding: 16px; color: #64748b; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div>
+    <h1>Smart Blood Bank & Emergency Donor Finder App (CS25C10 — OOSE)</h1>
+    <small>Adhiparasakthi Engineering College | JIRA Project Key: SBB</small>
+  </div>
+  <span class="badge">IEEE 830 & Agile Scrum</span>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="openTab('sbb1', this)">1. Live 8-Group Stock</button>
+  <button class="tab-btn" onclick="openTab('sbb2', this)">2. Donor Registry & 90-Day Rule</button>
+  <button class="tab-btn" onclick="openTab('sbb3', this)">3. Emergency SOS Broadcast</button>
+  <button class="tab-btn" onclick="openTab('sbb4', this)">4. JIRA Scrum Board (SBB)</button>
+  <button class="tab-btn" onclick="openTab('sbb5', this)">5. SRS Traceability & Team</button>
+</div>
+
+<div class="container">
+  <!-- TAB 1 -->
+  <div id="sbb1" class="view active">
+    <div class="grid-4" id="stockCards"></div>
+    <div class="card">
+      <h2>Add Collected Blood Units (FR-2.1 Live Stock Ledger)</h2>
+      <div style="margin-top:10px;">
+        <select id="bgSel"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+        <input type="number" id="uIn" value="2" min="1" style="width:80px;">
+        <button class="btn" onclick="addStock()">Add Units</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div id="sbb2" class="view">
+    <div class="card">
+      <h2>Register Voluntary Blood Donor (90-Day Cooldown Validation)</h2>
+      <div style="margin-top:10px;">
+        <input id="dName" placeholder="Donor Name">
+        <select id="dGrp"><option>O-</option><option>O+</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select>
+        <input id="dCity" value="Melmaruvathur" placeholder="City">
+        <input type="number" id="dDays" value="105" min="0" style="width:120px;" title="Days since last donation">
+        <input type="number" id="dDist" value="3.5" min="0" step="0.5" style="width:100px;" title="Distance in km">
+        <button class="btn" onclick="regDonor()">Register Donor</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Donor Eligibility List (Eligible if Days Since Last Donation ≥ 90)</h3>
+      <table><thead><tr><th>ID</th><th>Name</th><th>Blood Group</th><th>City</th><th>Days Elapsed</th><th>Distance</th><th>Status</th></tr></thead><tbody id="dBody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div id="sbb3" class="view">
+    <div class="card">
+      <h2>Raise Emergency Blood Request & 10 km SOS Broadcast (UC-03)</h2>
+      <div style="margin:12px 0;">
+        <input id="hName" value="APEC Medical Centre">
+        <select id="reqGrp"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+        <input type="number" id="reqU" value="4" min="1" style="width:80px;">
+        <button class="btn" onclick="runSOS()">Submit Emergency Request</button>
+      </div>
+      <div id="sosBox" style="padding:14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;">Submit a request to auto-allocate stock or broadcast SOS alerts within 10 km.</div>
+    </div>
+  </div>
+
+  <!-- TAB 4 -->
+  <div id="sbb4" class="view">
+    <div class="card">
+      <h2>Interactive JIRA Scrum Board (Project Key: SBB)</h2>
+      <table><thead><tr><th>Key</th><th>Epic</th><th>User Story</th><th>Story Points</th><th>Status</th><th>Action</th></tr></thead><tbody id="jBody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- TAB 5 -->
+  <div id="sbb5" class="view">
+    <div class="card">
+      <h2>Requirements Traceability Matrix & Team Credits (CS25C10)</h2>
+      <table><thead><tr><th>SRS ID</th><th>Requirement</th><th>JIRA Epic</th><th>Verification</th></tr></thead>
+      <tbody>
+        <tr><td>FR-1.1/1.2</td><td>Donor registration & 90-day cooldown check</td><td>SBB-1</td><td>Unit Test</td></tr>
+        <tr><td>FR-2.1/2.2</td><td>Live 8-group stock & low-stock alerts (<5 units)</td><td>SBB-2</td><td>System Test</td></tr>
+        <tr><td>FR-3.1/3.2</td><td>10 km geolocation SOS donor broadcast</td><td>SBB-3</td><td>E2E Test</td></tr>
+      </tbody></table>
+      <p style="margin-top:16px;"><b>Team Members:</b> Karthika. S (420425148006), Rubini. D (420425148016), Sathiyapriya. S (420425148019), Nisha. B (420425148010)</p>
+      <p style="margin-top:6px;"><b>Faculty Mentor:</b> Ms. R. Menaga, M.E. | <b>HOD:</b> Dr. N. Elamathi, M.E., Ph.D.</p>
+    </div>
+  </div>
+</div>
+
+<footer>Adhiparasakthi Engineering College — CS25C10 OOSE Mini Project App</footer>
+
+<script>
+const stock = { "A+": 6, "A-": 2, "B+": 7, "B-": 3, "AB+": 4, "AB-": 1, "O+": 8, "O-": 2 };
+const donors = [
+  { id: "D001", name: "Meena K", group: "O-", city: "Chennai", days: 110, dist: 4.0, avail: true },
+  { id: "D002", name: "Arun S", group: "A+", city: "Melmaruvathur", days: 95, dist: 2.5, avail: true },
+  { id: "D003", name: "Priya R", group: "B+", city: "Chengalpattu", days: 45, dist: 6.0, avail: true },
+  { id: "D004", name: "Karthik V", group: "O+", city: "Maduranthakam", days: 130, dist: 8.5, avail: false }
+];
+const stories = [
+  { key: "SBB-5", epic: "SBB-1", title: "Donor registration with age/weight check", sp: 5, status: "DONE" },
+  { key: "SBB-6", epic: "SBB-1", title: "Enforce 90-day donation cooling period", sp: 5, status: "DONE" },
+  { key: "SBB-8", epic: "SBB-2", title: "Live 8-group ABO/Rh stock dashboard", sp: 5, status: "IN PROGRESS" },
+  { key: "SBB-12", epic: "SBB-3", title: "10 km geolocation SOS donor broadcast", sp: 8, status: "TO DO" }
+];
+const COMPAT = {
+  "O-": ["O-"], "O+": ["O+", "O-"], "A-": ["A-", "O-"], "A+": ["A+", "A-", "O+", "O-"],
+  "B-": ["B-", "O-"], "B+": ["B+", "B-", "O+", "O-"], "AB-": ["AB-", "A-", "B-", "O-"],
+  "AB+": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"]
+};
+
+function openTab(id, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function renderAll() {
+  document.getElementById('stockCards').innerHTML = Object.entries(stock).map(([g, u]) => `
+    <div class="card"><div class="stat-title">Blood Group ${g}</div>
+    <div class="stat-num" style="color:${u < 5 ? '#dc2626' : '#0d9488'}">${u} Units</div>
+    <small style="color:${u < 5 ? '#dc2626' : '#64748b'}; font-weight:600;">${u < 5 ? 'LOW STOCK ALERT (<5)' : 'Normal Stock'}</small></div>`).join('');
+
+  document.getElementById('dBody').innerHTML = donors.map(x => `
+    <tr><td>${x.id}</td><td>${x.name}</td><td><b>${x.group}</b></td><td>${x.city}</td><td>${x.days} days</td><td>${x.dist} km</td>
+    <td>${x.days >= 90 ? '<span class="badge">ELIGIBLE</span>' : '<span style="color:#dc2626;font-weight:700;">COOLING PERIOD</span>'}</td></tr>`).join('');
+
+  document.getElementById('jBody').innerHTML = stories.map((s, idx) => `
+    <tr><td><b>${s.key}</b></td><td>${s.epic}</td><td>${s.title}</td><td>${s.sp} SP</td><td><span class="badge">${s.status}</span></td>
+    <td><button class="btn" style="padding:5px 10px;font-size:12px;" onclick="advanceStory(${idx})">Next Stage</button></td></tr>`).join('');
+}
+
+function addStock() {
+  const g = document.getElementById('bgSel').value, u = parseInt(document.getElementById('uIn').value)||0;
+  if (u > 0) { stock[g] += u; renderAll(); }
+}
+
+function regDonor() {
+  const name = document.getElementById('dName').value.trim();
+  if (!name) return alert("Enter donor name");
+  donors.push({ id: "D00" + (donors.length + 1), name, group: document.getElementById('dGrp').value, city: document.getElementById('dCity').value, days: parseInt(document.getElementById('dDays').value)||0, dist: parseFloat(document.getElementById('dDist').value)||1, avail: true });
+  renderAll();
+}
+
+function runSOS() {
+  const h = document.getElementById('hName').value, g = document.getElementById('reqGrp').value, u = parseInt(document.getElementById('reqU').value)||1;
+  const box = document.getElementById('sosBox');
+  if (stock[g] >= u) {
+    stock[g] -= u; renderAll();
+    box.innerHTML = `<b style="color:#0d9488;">[ALLOCATED]</b> Reserved ${u} unit(s) of ${g} from live stock for ${h}.`;
+  } else {
+    const matched = donors.filter(x => COMPAT[g].includes(x.group) && x.days >= 90 && x.avail && x.dist <= 10);
+    box.innerHTML = `<b style="color:#dc2626;">[SOS BROADCAST]</b> Insufficient stock (${stock[g]} units). Matched ${matched.length} compatible eligible donor(s) within 10 km:<ul style="margin:8px 0 0 20px;">` + matched.map(m => `<li>Notified <b>${m.name}</b> (${m.group}, ${m.city}, ${m.dist} km)</li>`).join('') + '</ul>';
+  }
+}
+
+function advanceStory(i) {
+  const states = ["TO DO", "IN PROGRESS", "DONE"];
+  stories[i].status = states[(states.indexOf(stories[i].status) + 1) % 3];
+  renderAll();
+}
+
+renderAll();
+</script>
+</body>
+</html>
